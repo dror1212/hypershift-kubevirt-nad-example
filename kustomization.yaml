@@ -8,4 +8,4 @@ resources:
   - 20-secrets/user-ca-bundle.yaml
   - 30-hypershift/hosted-cluster.yaml
   - 30-hypershift/nodepool.yaml
-  - 40-acm/managedcluster.yaml
+  - 30-hypershift/managedcluster.yaml
