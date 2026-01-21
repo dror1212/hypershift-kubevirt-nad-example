@@ -29,8 +29,7 @@ stable worker connectivity.
 │   └── user-ca-bundle.yaml
 ├── 30-hypershift/
 │   ├── hosted-cluster.yaml
-│   └── nodepool.yaml
-├── 40-acm/
+│   ├── nodepool.yaml
 │   └── managedcluster.yaml
 ├── kustomization.yaml
 └── README.md
