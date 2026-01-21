@@ -1,0 +1,16 @@
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: worker-bridge-net
+  namespace: clusters-hcp-test
+spec:
+  config: |
+    {
+      "cniVersion": "0.3.1",
+      "type": "bridge",
+      "bridge": "bridge-net",
+      "mtu": 1500,
+      "vlan": 39,
+      "macspoofchk": false,
+      "preserveDefaultVlan": false
+    }

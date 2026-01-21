@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - 10-networking/nad.yaml
+  - 20-secrets/pull-secret.yaml
+  - 20-secrets/ssh-key.yaml
+  - 20-secrets/user-ca-bundle.yaml
+  - 30-hypershift/hosted-cluster.yaml
+  - 30-hypershift/nodepool.yaml
+  - 40-acm/managedcluster.yaml

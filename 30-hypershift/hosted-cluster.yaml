@@ -1,0 +1,102 @@
+apiVersion: hypershift.openshift.io/v1beta1
+kind: HostedCluster
+metadata:
+  name: hcp-test
+  namespace: clusters
+spec:
+  imageContentSources:
+    - mirrors:
+        - '<MIRROR_REGISTRY>/<PATH_TO_MIRROR>/quay.io/openshift/release-images'
+      source: quay.io/openshift-release-dev/ocp-release
+    - mirrors:
+        - '<MIRROR_REGISTRY>/<PATH_TO_MIRROR>/quay.io/openshift/release'
+      source: quay.io/openshift-release-dev/ocp-v4.0-art-dev
+    - mirrors:
+        - '<MIRROR_REGISTRY>/<PATH_TO_MIRROR>/registry.redhat.io'
+      source: registry.redhat.io
+    - mirrors:
+        - '<MIRROR_REGISTRY>/<PATH_TO_MIRROR>/quay.io'
+      source: quay.io
+    - mirrors:
+        - '<MIRROR_REGISTRY>/<PATH_TO_MIRROR>/gcr.io'
+      source: gcr.io
+    - mirrors:
+        - '<MIRROR_REGISTRY>/<PATH_TO_MIRROR>/registry.k8s.io'
+      source: registry.k8s.io
+  etcd:
+    managed:
+      storage:
+        persistentVolume:
+          size: 8Gi
+        type: PersistentVolume
+    managementType: Managed
+  release:
+    image: <MIRROR_REGISTRY>/<PATH_TO_MIRROR>/ocp-release
+  pullSecret:
+    name: pullsecret-cluster-hcp-test
+  sshKey:
+    name: sshkey-cluster-hcp-test
+  networking:
+    clusterNetwork:
+      - cidr: 10.132.0.0/14
+    serviceNetwork:
+      - cidr: 172.31.0.0/16
+    networkType: OVNKubernetes
+  controllerAvailabilityPolicy: HighlyAvailable
+  infrastructureAvailabilityPolicy: HighlyAvailable
+  platform:
+    type: KubeVirt
+    kubevirt:
+      baseDomainPassthrough: true
+  infraID: hcp-test
+  services:
+    # original
+    - service: OAuthServer
+      servicePublishingStrategy:
+        route:
+          hostname: oauth-hcp-test.apps.<BASE_DOMAIN>
+        type: Route
+    - service: OIDC
+      servicePublishingStrategy:
+        route:
+          hostname: oidc-hcp-test.apps.<BASE_DOMAIN>
+        type: Route
+    - service: Konnectivity
+      servicePublishingStrategy:
+        route:
+          hostname: konnectivity-hcp-test.apps.<BASE_DOMAIN>
+        type: Route
+    - service: Ignition
+      servicePublishingStrategy:
+        route:
+          hostname: ignition-hcp-test.apps.<BASE_DOMAIN>
+        type: Route
+    - service: APIServer
+      servicePublishingStrategy:
+        type: LoadBalancer
+  dns:
+    baseDomain: apps.<BASE_DOMAIN>
+    baseDomainPrefix: ''
+  additionalTrustBundle:
+    name: user-ca-bundle
+  configuration:
+    operatorhub:
+      disableAllDefaultSources: true
+    ingress:
+      componentRoutes:
+        - name: console
+          namespace: openshift-console
+          hostname: console.apps.hcp-test.apps.<BASE_DOMAIN>
+          servingCertKeyPairSecret:
+            name: ''
+      domain: apps.hcp-test.apps.<BASE_DOMAIN>
+      appsDomain: apps.hcp-test.apps.<BASE_DOMAIN>
+      loadBalancer:
+        platform:
+          type: ''
+    proxy:
+      trustedCA:
+        name: user-ca-bundle
+    apiServer:
+      clientCA: 
+        name: user-ca-bundle
